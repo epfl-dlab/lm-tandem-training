@@ -1,0 +1,79 @@
+# Adapted from https://github.com/philschmid/deep-learning-pytorch-huggingface/blob/main/training/receipes/llama-3-1-8b-qlora.yaml
+
+### For TandemModel
+
+# Unused:
+model_name_or_path: ___
+dataset_name: ___
+
+output_dir: runs/nll+dpo_neuralmagic-russian
+
+model_nickname_a: neuralmagic-gsm8k
+model_nickname_b: russian-llama-2-7b-chat-fewshot
+interleave_by: word
+prob_a: 0.5
+train_model_b: false
+
+### Args for training script
+
+attn_implementation: flash_attention_2
+torch_dtype: bfloat16
+use_cache: false
+use_peft: true
+load_in_4bit: true  ##########
+load_in_8bit: false
+lora_target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+# lora_modules_to_save: ["model_a.lm_head", "model_a.model.embed_tokens"]
+lora_r: 16
+lora_alpha: 16
+
+initial_davidson_tie_param: 2.0
+lr_davidson_tie_param: 0.05
+loss_weight_for_ties: 0.1
+# This combination should effectively filter out ties:
+# initial_davidson_tie_param: -.inf ### 2.0
+# lr_davidson_tie_param: 0.0 ### 0.1
+# loss_weight_for_ties: 0.0 ### 1.0
+
+beta: 1e-1
+
+nll_loss_weight: 0.0
+dpo_loss_weight: 1.0
+
+### Training arguments
+
+max_new_tokens: 256  # 95th percentile of GSM8K ground-truth answers: 242 tokens
+max_length: 512
+
+learning_rate: 1e-6
+lr_scheduler_type: constant
+warmup_ratio: 0.05 ####### was 0.1
+max_grad_norm: 0.5
+
+temperature: 0.7
+
+per_device_train_batch_size: 40
+gradient_accumulation_steps: 1
+
+# total_episodes: 16 # 1024  # Total number of training queries; alternatively, set num_train_epochs
+num_train_epochs: 3
+
+# per_device_eval_batch_size: 32
+# sample_generations_freq: 20 ######## new
+
+gradient_checkpointing: true #############
+gradient_checkpointing_kwargs:
+  use_reentrant: false ###############
+
+### Logging arguments
+
+logging_strategy: steps
+logging_steps: 1 ######################
+report_to:
+- wandb
+save_steps: 5
+save_strategy: "steps"
+seed: 43
+
+resume_from_checkpoint: false
+overwrite_output_dir: false

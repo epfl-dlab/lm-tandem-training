@@ -1,0 +1,75 @@
+# Adapted from https://github.com/philschmid/deep-learning-pytorch-huggingface/blob/main/training/receipes/llama-3-1-8b-qlora.yaml
+
+### For TandemModel
+
+model_name_a: neuralmagic/Llama-2-7b-gsm8k
+model_name_b: meta-llama/Llama-2-7b-chat-hf
+interleave_by: word
+device_a: cuda:0
+device_b: cuda:1
+prefix_fn_a_name: neuralmagic
+prefix_fn_b_name: llama2
+prob_a: 0.5
+
+### Args for training script
+
+attn_implementation: flash_attention_2
+torch_dtype: bfloat16
+use_cache: false
+use_peft: true
+num_problems_train: 8
+num_problems_eval: 8
+load_in_4bit: true
+lora_target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "mlp.c_fc", "mlp.c_proj"]
+lora_modules_to_save: ["model_a.lm_head", "model_a.model.embed_tokens"] #v_head is not in tandem_model
+lora_r: 16
+lora_alpha: 16
+
+### Training arguments
+
+response_length: 250  # Maximum response length
+# max_prompt_length: 768  ### TODO
+
+learning_rate: 5.0e-6 
+# lr_scheduler_type: constant
+# warmup_ratio: 0.03
+# max_grad_norm: 0.5 ### ???
+
+temperature: 0.7
+
+num_ppo_epochs: 1 # Number of PPO epochs per step
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 1  # Small for debugging; used to be 8
+num_mini_batches: 2
+total_episodes: 50  # alternatively, set num_train_epochs
+local_rollout_forward_batch_size: 1
+
+# PPOTrainer.__init__ automatically sets
+# - local_batch_size = per_device_train_batch_size * gradient_accumulation_steps * num_mini_batches
+# - mini_batch_size = batch_size / num_mini_batches
+# - local_mini_batch_size = local_batch_size / num_mini_batches
+# - batch_size = local_batch_size * world_size (and world_size = accelerator_num_processes)
+
+kl_coef: 0.05
+cliprange: 0.2
+vf_coef: 0.1
+cliprange_value: 0.2
+gamma: 0.99
+lam: 0.95
+ds3_gather_for_generation: true
+# whiten_rewards: true
+
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+
+### Logging arguments
+
+logging_strategy: steps
+logging_steps: 5
+report_to:
+- tensorboard
+save_steps: 50
+save_strategy: "epoch"
+seed: 42

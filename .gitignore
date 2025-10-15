@@ -1,0 +1,79 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Hugging Face / Transformers
+.cache/
+wandb/
+runs/
+outputs/
+*.bin
+*.pth
+*.pt
+checkpoint_*
+tokenizer.json
+config.json
+pytorch_model.bin
+vocab.json
+merges.txt
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs and databases
+*.log
+*.sql
+*.sqlite
+logs/
+!logs/.gitkeep
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project specific
+*.model
+model_checkpoints/
+data/raw/
+data/processed/
+src/reward_model.py
+trainer_output/
+query_response_with_split_marker.txt
+*___NEW.jsonl
+data/eval/dummy/
+scripts/sample_tandem_models_2025-07-03.sh
+scripts/sample_tandem_models_2025-07-10.sh
